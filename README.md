@@ -1,6 +1,6 @@
 # Hedgehog Hydrate
 
-Android water intake tracker with a cute hedgehog theme, Google Sign-In, and Google Drive sync.
+Android water intake tracker with a cute hedgehog theme. Data stays on-device via DataStore.
 
 ## Features
 
@@ -8,21 +8,15 @@ Android water intake tracker with a cute hedgehog theme, Google Sign-In, and Goo
 - User-set daily goal with progress ring and percentage
 - Encouraging hedgehog messages after each log
 - Rolling 7-day chart
-- Cloud sync via a `data.json` text file in a `HedgehogHydrate` folder on Google Drive
-
-## Google Cloud setup (required for sign-in + Drive)
-
-1. Create a project in [Google Cloud Console](https://console.cloud.google.com/).
-2. Enable **Google Drive API**.
-3. Configure the **OAuth consent screen** (External or Internal).
-4. Create an **Android OAuth client**:
-   - Package name: `com.hedgehog.hydrate`
-   - SHA-1: from your debug keystore (`keytool -list -v -keystore %USERPROFILE%\.android\debug.keystore -alias androiddebugkey -storepass android -keypass android`)
-5. No extra config file is required for basic Google Sign-In with Play Services, but the Android client must match your app signing certificate.
-
-The app requests `https://www.googleapis.com/auth/drive.file` so it only accesses files it creates.
+- Local persistence (no account or cloud sync required)
 
 ## Build
+
+Gradle needs a JDK 17+ on `JAVA_HOME`. If you don't have one set globally, Android Studio's bundled JDK works:
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
+```
 
 ```powershell
 cd dev/HedgehogHydrate
@@ -39,13 +33,16 @@ Or from PowerShell:
 .\scripts\run-emulator.ps1
 .\scripts\run-emulator.ps1 -SkipBuild          # reuse existing APK
 .\scripts\run-emulator.ps1 -Avd Pixel_9_API_35 # pick a specific AVD
+.\scripts\run-emulator.ps1 -JdkHome "C:\path\to\jdk"
 ```
+
+The script finds a JDK on its own (`JAVA_HOME` first, then Android Studio's bundled JBR), so it works in a shell where `JAVA_HOME` isn't set.
 
 Open the project in Android Studio to run on a device or emulator.
 
 ## Data format
 
-Drive path: `HedgehogHydrate/data.json`
+Stored locally in DataStore under the `water_json` key:
 
 ```json
 {
@@ -55,5 +52,3 @@ Drive path: `HedgehogHydrate/data.json`
   "entries": [...]
 }
 ```
-
-Sync is last-write-wins on the full file. Local DataStore cache keeps the app usable offline and queues uploads when signed in.

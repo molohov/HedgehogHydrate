@@ -14,7 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,7 +34,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.hedgehog.hydrate.data.repository.SyncStatus
 import com.hedgehog.hydrate.ui.components.EncouragementBubble
 import com.hedgehog.hydrate.ui.components.HedgehogMascot
 import com.hedgehog.hydrate.ui.components.ParchmentBackground
@@ -79,9 +77,6 @@ fun HomeScreen(
                         )
                     },
                     actions = {
-                        IconButton(onClick = { viewModel.refreshFromDrive() }) {
-                            Icon(Icons.Default.Sync, contentDescription = "Sync", tint = MossGreen)
-                        }
                         IconButton(onClick = onOpenSettings) {
                             Icon(Icons.Default.Settings, contentDescription = "Settings", tint = MossGreen)
                         }
@@ -126,15 +121,6 @@ fun HomeScreen(
                     style = MaterialTheme.typography.bodyLarge,
                     color = MossGreen,
                 )
-
-                if (uiState.syncStatus is SyncStatus.Error) {
-                    Text(
-                        text = (uiState.syncStatus as SyncStatus.Error).message,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = DustyRose,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                }
 
                 Spacer(modifier = Modifier.height(20.dp))
                 Text(

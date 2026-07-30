@@ -30,7 +30,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,20 +40,17 @@ import com.hedgehog.hydrate.ui.components.ParchmentBackground
 import com.hedgehog.hydrate.ui.theme.DustyRose
 import com.hedgehog.hydrate.ui.theme.MossGreen
 import com.hedgehog.hydrate.ui.theme.SoftCream
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
-    onSignedOut: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var goalText by remember(uiState.dailyGoalOz) { mutableStateOf(uiState.dailyGoalOz.toString()) }
     var presetLabel by remember { mutableStateOf("") }
     var presetOz by remember { mutableStateOf("") }
-    val scope = rememberCoroutineScope()
 
     ParchmentBackground {
         Scaffold(
@@ -147,31 +143,6 @@ fun SettingsScreen(
                                     Icon(Icons.Default.Delete, contentDescription = "Remove", tint = DustyRose)
                                 }
                             }
-                        }
-                    }
-                }
-
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = SoftCream),
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text("Account", style = MaterialTheme.typography.titleMedium, color = MossGreen)
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = uiState.signedInEmail ?: "Not signed in",
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Button(
-                            onClick = {
-                                scope.launch {
-                                    viewModel.signOut()
-                                    onSignedOut()
-                                }
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = DustyRose),
-                        ) {
-                            Text("Sign out")
                         }
                     }
                 }

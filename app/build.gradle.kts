@@ -79,16 +79,10 @@ dependencies {
     implementation("com.squareup.moshi:moshi-kotlin:1.15.2")
     ksp("com.squareup.moshi:moshi-kotlin-codegen:1.15.2")
 
-    implementation("com.google.android.gms:play-services-auth:21.3.0")
-    implementation("com.google.api-client:google-api-client-android:2.7.2")
-    implementation("com.google.apis:google-api-services-drive:v3-rev20241206-2.0.0")
-    implementation("com.google.http-client:google-http-client-gson:1.45.3")
-
     implementation("com.patrykandpatrick.vico:compose:2.0.0-beta.3")
     implementation("com.patrykandpatrick.vico:compose-m3:2.0.0-beta.3")
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.9.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")

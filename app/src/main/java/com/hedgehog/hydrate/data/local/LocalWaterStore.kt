@@ -23,7 +23,6 @@ class LocalWaterStore @Inject constructor(
     private val moshi: Moshi,
 ) {
     private val dataKey = stringPreferencesKey("water_json")
-    private val pendingSyncKey = stringPreferencesKey("pending_sync")
     private val adapter = moshi.adapter(WaterData::class.java)
 
     val waterData: Flow<WaterData> = context.waterDataStore.data.map { prefs ->
@@ -32,32 +31,13 @@ class LocalWaterStore @Inject constructor(
         } ?: WaterData.empty()
     }
 
-    val pendingSync: Flow<Boolean> = context.waterDataStore.data.map { prefs ->
-        prefs[pendingSyncKey] == "true"
-    }
-
     suspend fun read(): WaterData {
         return waterData.first()
     }
 
-    suspend fun save(data: WaterData, markPendingSync: Boolean = false) {
+    suspend fun save(data: WaterData) {
         context.waterDataStore.edit { prefs ->
             prefs[dataKey] = adapter.toJson(data)
-            if (markPendingSync) {
-                prefs[pendingSyncKey] = "true"
-            } else {
-                prefs.remove(pendingSyncKey)
-            }
-        }
-    }
-
-    suspend fun setPendingSync(pending: Boolean) {
-        context.waterDataStore.edit { prefs ->
-            if (pending) {
-                prefs[pendingSyncKey] = "true"
-            } else {
-                prefs.remove(pendingSyncKey)
-            }
         }
     }
 

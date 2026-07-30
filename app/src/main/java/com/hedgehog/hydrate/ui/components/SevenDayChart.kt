@@ -35,6 +35,7 @@ fun SevenDayChart(
     val values = remember(totals) { totals.map { it.totalOz.toDouble() } }
 
     LaunchedEffect(values) {
+        if (values.isEmpty()) return@LaunchedEffect
         modelProducer.runTransaction {
             columnSeries { series(values) }
         }
@@ -51,21 +52,23 @@ fun SevenDayChart(
             style = MaterialTheme.typography.titleMedium,
             color = MossGreen,
         )
-        CartesianChartHost(
-            chart = rememberCartesianChart(
-                rememberColumnCartesianLayer(),
-                startAxis = VerticalAxis.rememberStart(),
-                bottomAxis = HorizontalAxis.rememberBottom(
-                    valueFormatter = { _, value, _ ->
-                        labels.getOrNull(value.toInt()) ?: ""
-                    },
+        if (values.isNotEmpty()) {
+            CartesianChartHost(
+                chart = rememberCartesianChart(
+                    rememberColumnCartesianLayer(),
+                    startAxis = VerticalAxis.rememberStart(),
+                    bottomAxis = HorizontalAxis.rememberBottom(
+                        valueFormatter = { _, value, _ ->
+                            labels.getOrNull(value.toInt()) ?: ""
+                        },
+                    ),
                 ),
-            ),
-            modelProducer = modelProducer,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(200.dp)
-                .padding(horizontal = 8.dp, vertical = 8.dp),
-        )
+                modelProducer = modelProducer,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(200.dp)
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
+            )
+        }
     }
 }

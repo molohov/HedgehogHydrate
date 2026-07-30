@@ -8,7 +8,6 @@ import com.hedgehog.hydrate.data.model.WaterPreset
 import com.hedgehog.hydrate.data.model.goalProgressPercent
 import com.hedgehog.hydrate.data.model.rollingSevenDayTotals
 import com.hedgehog.hydrate.data.model.todayTotal
-import com.hedgehog.hydrate.data.repository.SyncStatus
 import com.hedgehog.hydrate.data.repository.WaterRepository
 import com.hedgehog.hydrate.domain.EncouragementProvider
 import com.hedgehog.hydrate.domain.EncouragementResult
@@ -27,11 +26,10 @@ data class HomeUiState(
     val goalOz: Int = 64,
     val progressPercent: Int = 0,
     val remainingOz: Int = 64,
-    val presets: List<WaterPreset> = emptyList(),
-    val sevenDayTotals: List<DayTotal> = emptyList(),
+    val presets: List<WaterPreset> = WaterData.defaultPresets(),
+    val sevenDayTotals: List<DayTotal> = WaterData.empty().rollingSevenDayTotals(),
     val encouragement: EncouragementResult? = null,
     val mascotMood: MascotMood = MascotMood.Idle,
-    val syncStatus: SyncStatus = SyncStatus.Idle,
     val snackbarMessage: String? = null,
 )
 
@@ -46,9 +44,8 @@ class HomeViewModel @Inject constructor(
     val uiState: StateFlow<HomeUiState> = combine(
         repository.waterData,
         repository.lastEncouragement,
-        repository.syncStatus,
         snackbarMessage,
-    ) { data, encouragement, syncStatus, snackbar ->
+    ) { data, encouragement, snackbar ->
         val today = data.todayTotal()
         val goal = data.dailyGoalOz
         val mood = encouragement?.mood ?: encouragementProvider.mascotMoodForProgress(data)
@@ -61,7 +58,6 @@ class HomeViewModel @Inject constructor(
             sevenDayTotals = data.rollingSevenDayTotals(),
             encouragement = encouragement,
             mascotMood = mood,
-            syncStatus = syncStatus,
             snackbarMessage = snackbar,
         )
     }.stateIn(
@@ -80,11 +76,5 @@ class HomeViewModel @Inject constructor(
     fun clearSnackbar() {
         snackbarMessage.value = null
         repository.clearEncouragement()
-    }
-
-    fun refreshFromDrive() {
-        viewModelScope.launch {
-            repository.syncFromDrive()
-        }
     }
 }

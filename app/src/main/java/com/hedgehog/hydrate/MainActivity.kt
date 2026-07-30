@@ -30,12 +30,4 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
-
-    override fun onResume() {
-        super.onResume()
-        lifecycleScope.launch {
-            waterRepository.syncFromDrive()
-            waterRepository.flushPendingSync()
-        }
-    }
 }

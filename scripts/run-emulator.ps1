@@ -67,27 +67,30 @@ function Resolve-Jdk {
 }
 
 function Get-OnlineDevices {
-    & $Adb devices |
+    # @() keeps a single device from collapsing to a string, which would make
+    # $devices[0] return its first character instead of the serial.
+    ,@(& $Adb devices |
         Select-Object -Skip 1 |
         Where-Object { $_ -match "\tdevice$" } |
-        ForEach-Object { ($_ -split "\t")[0] }
+        ForEach-Object { ($_ -split "\t")[0] })
 }
 
 function Wait-ForBoot {
-    param([int]$TimeoutSec = 180)
+    param([int]$TimeoutSec = 300)
 
     Write-Host "Waiting for emulator to finish booting..."
     $deadline = (Get-Date).AddSeconds($TimeoutSec)
     do {
         $devices = Get-OnlineDevices
         if ($devices.Count -gt 0) {
-            $boot = & $Adb -s $devices[0] shell getprop sys.boot_completed 2>$null
+            $serial = $devices[0]
+            $boot = & $Adb -s $serial shell getprop sys.boot_completed 2>$null
             if (($boot | Out-String).Trim() -eq "1") {
-                Write-Host "Emulator ready: $($devices[0])"
-                return $devices[0]
+                Write-Host "Emulator ready: $serial"
+                return $serial
             }
         }
-        Start-Sleep -Seconds 2
+        Start-Sleep -Seconds 3
     } while ((Get-Date) -lt $deadline)
 
     throw "Timed out waiting for emulator boot (${TimeoutSec}s)."
@@ -132,18 +135,19 @@ if ($devices.Count -eq 0) {
     $emuArgs = @("-avd", $Avd)
     if ($ColdBoot) { $emuArgs += "-no-snapshot-load" }
     Start-Process -FilePath $Emulator -ArgumentList $emuArgs -WindowStyle Normal | Out-Null
-    $null = Wait-ForBoot
+    $Serial = Wait-ForBoot
 } else {
-    Write-Host "Using device: $($devices[0])"
+    $Serial = $devices[0]
+    Write-Host "Using device: $Serial"
 }
 
 # --- Install & launch ---
 Write-Host "Installing $Apk ..."
-& $Adb install -r $Apk
+& $Adb -s $Serial install -r $Apk
 if ($LASTEXITCODE -ne 0) { throw "adb install failed (exit $LASTEXITCODE)." }
 
 Write-Host "Launching $Package/$Activity ..."
-& $Adb shell am start -n "$Package/$Activity"
+& $Adb -s $Serial shell am start -n "$Package/$Activity"
 if ($LASTEXITCODE -ne 0) { throw "Failed to start activity (exit $LASTEXITCODE)." }
 
 Write-Host "Done."
