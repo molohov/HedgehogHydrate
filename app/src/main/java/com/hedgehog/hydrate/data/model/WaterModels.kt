@@ -56,6 +56,10 @@ fun WaterData.todayTotal(zoneId: ZoneId = ZoneId.systemDefault()): Int {
     return totalForDay(LocalDate.now(zoneId), zoneId)
 }
 
+fun WaterData.entriesForDay(day: LocalDate, zoneId: ZoneId = ZoneId.systemDefault()): List<WaterEntry> =
+    entries.filter { it.day == day.toString() }
+        .sortedByDescending { it.timestamp }
+
 fun WaterData.rollingSevenDayTotals(zoneId: ZoneId = ZoneId.systemDefault()): List<DayTotal> {
     val today = LocalDate.now(zoneId)
     return (6 downTo 0).map { offset ->
@@ -80,6 +84,21 @@ fun WaterData.createEntry(oz: Int, zoneId: ZoneId = ZoneId.systemDefault()): Wat
         day = day.toString(),
     )
     return copy(entries = entries + entry)
+}
+
+fun WaterData.updateEntry(entryId: String, oz: Int): WaterData {
+    val clamped = oz.coerceAtLeast(1)
+    if (entries.none { it.id == entryId }) return this
+    return copy(
+        entries = entries.map { entry ->
+            if (entry.id == entryId) entry.copy(oz = clamped) else entry
+        },
+    )
+}
+
+fun WaterData.deleteEntry(entryId: String): WaterData {
+    if (entries.none { it.id == entryId }) return this
+    return copy(entries = entries.filterNot { it.id == entryId })
 }
 
 fun WaterData.updateGoal(goalOz: Int): WaterData {

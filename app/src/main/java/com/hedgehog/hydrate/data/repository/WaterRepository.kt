@@ -4,7 +4,9 @@ import com.hedgehog.hydrate.data.local.LocalWaterStore
 import com.hedgehog.hydrate.data.model.WaterData
 import com.hedgehog.hydrate.data.model.addCustomPreset
 import com.hedgehog.hydrate.data.model.createEntry
+import com.hedgehog.hydrate.data.model.deleteEntry
 import com.hedgehog.hydrate.data.model.removePreset
+import com.hedgehog.hydrate.data.model.updateEntry
 import com.hedgehog.hydrate.data.model.updateGoal
 import com.hedgehog.hydrate.domain.EncouragementProvider
 import com.hedgehog.hydrate.domain.EncouragementResult
@@ -56,6 +58,18 @@ class WaterRepository @Inject constructor(
         val encouragement = encouragementProvider.forLog(before, after)
         _lastEncouragement.value = encouragement
         return encouragement
+    }
+
+    suspend fun updateEntry(entryId: String, oz: Int) {
+        val updated = _waterData.value.updateEntry(entryId, oz)
+        localStore.save(updated)
+        _waterData.value = updated
+    }
+
+    suspend fun deleteEntry(entryId: String) {
+        val updated = _waterData.value.deleteEntry(entryId)
+        localStore.save(updated)
+        _waterData.value = updated
     }
 
     suspend fun updateDailyGoal(goalOz: Int) {

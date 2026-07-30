@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hedgehog.hydrate.data.model.DayTotal
 import com.hedgehog.hydrate.data.model.WaterData
+import com.hedgehog.hydrate.data.model.WaterEntry
 import com.hedgehog.hydrate.data.model.WaterPreset
+import com.hedgehog.hydrate.data.model.entriesForDay
 import com.hedgehog.hydrate.data.model.goalProgressPercent
 import com.hedgehog.hydrate.data.model.rollingSevenDayTotals
 import com.hedgehog.hydrate.data.model.todayTotal
@@ -19,6 +21,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import javax.inject.Inject
 
 data class HomeUiState(
@@ -27,6 +30,7 @@ data class HomeUiState(
     val progressPercent: Int = 0,
     val remainingOz: Int = 64,
     val presets: List<WaterPreset> = WaterData.defaultPresets(),
+    val todayEntries: List<WaterEntry> = emptyList(),
     val sevenDayTotals: List<DayTotal> = WaterData.empty().rollingSevenDayTotals(),
     val encouragement: EncouragementResult? = null,
     val mascotMood: MascotMood = MascotMood.Idle,
@@ -55,6 +59,7 @@ class HomeViewModel @Inject constructor(
             progressPercent = data.goalProgressPercent(),
             remainingOz = (goal - today).coerceAtLeast(0),
             presets = data.presets,
+            todayEntries = data.entriesForDay(LocalDate.now()),
             sevenDayTotals = data.rollingSevenDayTotals(),
             encouragement = encouragement,
             mascotMood = mood,
@@ -70,6 +75,20 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             val result = repository.logDrink(oz)
             snackbarMessage.value = result.message
+        }
+    }
+
+    fun updateEntry(entryId: String, oz: Int) {
+        viewModelScope.launch {
+            repository.updateEntry(entryId, oz)
+            snackbarMessage.value = "Updated to $oz oz"
+        }
+    }
+
+    fun deleteEntry(entryId: String) {
+        viewModelScope.launch {
+            repository.deleteEntry(entryId)
+            snackbarMessage.value = "Drink removed"
         }
     }
 

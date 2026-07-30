@@ -39,6 +39,7 @@ import com.hedgehog.hydrate.ui.components.HedgehogMascot
 import com.hedgehog.hydrate.ui.components.ParchmentBackground
 import com.hedgehog.hydrate.ui.components.PresetStickerButton
 import com.hedgehog.hydrate.ui.components.SevenDayChart
+import com.hedgehog.hydrate.ui.components.TodayEntriesList
 import com.hedgehog.hydrate.ui.components.WaterProgressRing
 import com.hedgehog.hydrate.ui.theme.DustyRose
 import com.hedgehog.hydrate.ui.theme.LeafGreen
@@ -145,6 +146,12 @@ fun HomeScreen(
                     }
                 }
 
+                Spacer(modifier = Modifier.height(24.dp))
+                TodayEntriesList(
+                    entries = uiState.todayEntries,
+                    onEditEntry = viewModel::updateEntry,
+                    onDeleteEntry = viewModel::deleteEntry,
+                )
                 Spacer(modifier = Modifier.height(24.dp))
                 SevenDayChart(totals = uiState.sevenDayTotals)
                 Spacer(modifier = Modifier.height(24.dp))
