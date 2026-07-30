@@ -22,7 +22,22 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 ```powershell
 cd dev/HedgehogHydrate
 .\gradlew.bat assembleDebug
+.\gradlew.bat assembleRelease   # signed with the debug keystore for now
 ```
+
+## Release
+
+Pushing a tag `vX.Y.Z` runs [`.github/workflows/release.yml`](.github/workflows/release.yml): it builds the release APK and publishes a GitHub Release with `hedgehog-hydrate-X.Y.Z.apk` attached.
+
+Automate bumps + tagging with:
+
+```powershell
+.\scripts\release.ps1 -Version 0.0.2          # bump, commit, tag, push
+.\scripts\release.ps1 -Version 0.1.0 -DryRun  # preview only
+.\scripts\release.ps1                         # print current version
+```
+
+The script increments `versionCode` automatically when `versionName` changes. Pass `-VersionCode N` to set it explicitly, or `-SkipPush` to tag locally without publishing.
 
 ## Run on emulator
 
