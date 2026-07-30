@@ -1,5 +1,6 @@
 package com.hedgehog.hydrate.ui.settings
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hedgehog.hydrate.data.model.WaterPreset
@@ -14,6 +15,7 @@ import javax.inject.Inject
 data class SettingsUiState(
     val dailyGoalOz: Int = 64,
     val presets: List<WaterPreset> = emptyList(),
+    val customMascotPath: String? = null,
 )
 
 @HiltViewModel
@@ -25,6 +27,7 @@ class SettingsViewModel @Inject constructor(
         SettingsUiState(
             dailyGoalOz = data.dailyGoalOz,
             presets = data.presets,
+            customMascotPath = data.customMascotPath,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -51,6 +54,18 @@ class SettingsViewModel @Inject constructor(
     fun removePreset(presetId: String) {
         viewModelScope.launch {
             repository.removeCustomPreset(presetId)
+        }
+    }
+
+    fun setCustomMascot(uri: Uri) {
+        viewModelScope.launch {
+            runCatching { repository.setCustomMascot(uri) }
+        }
+    }
+
+    fun clearCustomMascot() {
+        viewModelScope.launch {
+            repository.clearCustomMascot()
         }
     }
 }

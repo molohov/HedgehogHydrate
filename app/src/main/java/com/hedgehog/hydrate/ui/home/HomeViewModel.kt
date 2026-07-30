@@ -1,5 +1,6 @@
 package com.hedgehog.hydrate.ui.home
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hedgehog.hydrate.data.model.DayTotal
@@ -34,6 +35,7 @@ data class HomeUiState(
     val sevenDayTotals: List<DayTotal> = WaterData.empty().rollingSevenDayTotals(),
     val encouragement: EncouragementResult? = null,
     val mascotMood: MascotMood = MascotMood.Idle,
+    val customMascotPath: String? = null,
     val snackbarMessage: String? = null,
 )
 
@@ -63,6 +65,7 @@ class HomeViewModel @Inject constructor(
             sevenDayTotals = data.rollingSevenDayTotals(),
             encouragement = encouragement,
             mascotMood = mood,
+            customMascotPath = data.customMascotPath,
             snackbarMessage = snackbar,
         )
     }.stateIn(
@@ -89,6 +92,14 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             repository.deleteEntry(entryId)
             snackbarMessage.value = "Drink removed"
+        }
+    }
+
+    fun setCustomMascot(uri: Uri) {
+        viewModelScope.launch {
+            runCatching { repository.setCustomMascot(uri) }
+                .onSuccess { snackbarMessage.value = "Hedgehog picture updated" }
+                .onFailure { snackbarMessage.value = "Couldn't import that picture" }
         }
     }
 

@@ -1,6 +1,8 @@
 package com.hedgehog.hydrate.data.repository
 
+import android.net.Uri
 import com.hedgehog.hydrate.data.local.LocalWaterStore
+import com.hedgehog.hydrate.data.local.MascotImageStore
 import com.hedgehog.hydrate.data.model.WaterData
 import com.hedgehog.hydrate.data.model.addCustomPreset
 import com.hedgehog.hydrate.data.model.createEntry
@@ -8,6 +10,7 @@ import com.hedgehog.hydrate.data.model.deleteEntry
 import com.hedgehog.hydrate.data.model.removePreset
 import com.hedgehog.hydrate.data.model.updateEntry
 import com.hedgehog.hydrate.data.model.updateGoal
+import com.hedgehog.hydrate.data.model.withCustomMascot
 import com.hedgehog.hydrate.domain.EncouragementProvider
 import com.hedgehog.hydrate.domain.EncouragementResult
 import kotlinx.coroutines.CoroutineScope
@@ -24,6 +27,7 @@ import javax.inject.Singleton
 @Singleton
 class WaterRepository @Inject constructor(
     private val localStore: LocalWaterStore,
+    private val mascotImageStore: MascotImageStore,
     private val encouragementProvider: EncouragementProvider,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -86,6 +90,20 @@ class WaterRepository @Inject constructor(
 
     suspend fun removeCustomPreset(presetId: String) {
         val updated = _waterData.value.removePreset(presetId)
+        localStore.save(updated)
+        _waterData.value = updated
+    }
+
+    suspend fun setCustomMascot(uri: Uri) {
+        val path = mascotImageStore.saveFromUri(uri)
+        val updated = _waterData.value.withCustomMascot(path)
+        localStore.save(updated)
+        _waterData.value = updated
+    }
+
+    suspend fun clearCustomMascot() {
+        mascotImageStore.clear()
+        val updated = _waterData.value.withCustomMascot(null)
         localStore.save(updated)
         _waterData.value = updated
     }

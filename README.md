@@ -6,6 +6,7 @@ Android water intake tracker with a cute hedgehog theme. Data stays on-device vi
 
 - Log water with presets (3, 8, 10, 12 oz) and custom presets
 - User-set daily goal with progress ring and percentage
+- Custom hedgehog picture from the gallery (tap the mascot or use Settings)
 - Encouraging hedgehog messages after each log
 - Rolling 7-day chart
 - Local persistence (no account or cloud sync required)
@@ -49,6 +50,7 @@ Stored locally in DataStore under the `water_json` key:
   "version": 1,
   "dailyGoalOz": 64,
   "presets": [...],
-  "entries": [...]
+  "entries": [...],
+  "customMascotPath": null
 }
 ```

@@ -28,6 +28,8 @@ data class WaterData(
     val dailyGoalOz: Int = 64,
     val presets: List<WaterPreset> = defaultPresets(),
     val entries: List<WaterEntry> = emptyList(),
+    /** Absolute path to a user-imported mascot image, or null for the default drawing. */
+    val customMascotPath: String? = null,
 ) {
     companion object {
         fun defaultPresets(): List<WaterPreset> = listOf(
@@ -119,6 +121,10 @@ fun WaterData.removePreset(presetId: String): WaterData {
     val preset = presets.find { it.id == presetId } ?: return this
     if (preset.builtin) return this
     return copy(presets = presets.filterNot { it.id == presetId })
+}
+
+fun WaterData.withCustomMascot(path: String?): WaterData {
+    return copy(customMascotPath = path)
 }
 
 fun WaterData.goalProgressPercent(zoneId: ZoneId = ZoneId.systemDefault()): Int {

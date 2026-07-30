@@ -1,30 +1,46 @@
 package com.hedgehog.hydrate.ui.components
 
+import android.graphics.BitmapFactory
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.hedgehog.hydrate.domain.MascotMood
 import com.hedgehog.hydrate.ui.theme.HedgehogBrown
 import com.hedgehog.hydrate.ui.theme.HedgehogSpine
 import com.hedgehog.hydrate.ui.theme.WarmPeach
 import com.hedgehog.hydrate.ui.theme.WaterBlue
+import java.io.File
 
 @Composable
 fun HedgehogMascot(
     mood: MascotMood,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier.size(140.dp),
+    customImagePath: String? = null,
+    onClick: (() -> Unit)? = null,
 ) {
     val bounce by animateFloatAsState(
         targetValue = when (mood) {
@@ -39,14 +55,54 @@ fun HedgehogMascot(
         label = "mascotBounce",
     )
 
-    Canvas(modifier = modifier.size(140.dp)) {
+    val customBitmap = remember(customImagePath) {
+        customImagePath
+            ?.takeIf { File(it).exists() }
+            ?.let { path -> runCatching { BitmapFactory.decodeFile(path) }.getOrNull() }
+    }
+
+    val clickModifier = if (onClick != null) {
+        Modifier.clickable(role = Role.Button, onClick = onClick)
+    } else {
+        Modifier
+    }
+
+    Box(
+        modifier = modifier
+            .scale(bounce)
+            .then(clickModifier),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (customBitmap != null) {
+            Image(
+                bitmap = customBitmap.asImageBitmap(),
+                contentDescription = "Custom hedgehog",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(CircleShape),
+            )
+        } else {
+            DefaultHedgehogDrawing(
+                mood = mood,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+    }
+}
+
+@Composable
+private fun DefaultHedgehogDrawing(
+    mood: MascotMood,
+    modifier: Modifier = Modifier,
+) {
+    Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
-        val scale = bounce
 
         drawCircle(
             color = WarmPeach.copy(alpha = 0.25f),
-            radius = w * 0.42f * scale,
+            radius = w * 0.42f,
             center = Offset(w * 0.5f, h * 0.58f),
         )
 
@@ -54,7 +110,7 @@ fun HedgehogMascot(
             addOval(
                 Rect(
                     left = w * 0.18f,
-                    top = h * 0.28f * (2f - scale),
+                    top = h * 0.28f,
                     right = w * 0.82f,
                     bottom = h * 0.78f,
                 ),
